@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>オタ活サポーター</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@400;500&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <h1 id="page-title">ホーム</h1>
+            <button class="icon-btn"><span class="material-icons-round">notifications</span></button>
+        </header>
+
+        <!-- Main Content -->
+        <main id="main-content">
+            <!-- Dynamic Content will be injected here -->
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-target="home">
+                <span class="material-icons-round">home</span>
+                <span class="nav-label">ホーム</span>
+            </button>
+            <button class="nav-item" data-target="calendar">
+                <span class="material-icons-round">calendar_month</span>
+                <span class="nav-label">予定</span>
+            </button>
+            <button class="nav-item" data-target="goods">
+                <span class="material-icons-round">shopping_bag</span>
+                <span class="nav-label">グッズ</span>
+            </button>
+            <button class="nav-item" data-target="chat">
+                <span class="material-icons-round">chat_bubble</span>
+                <span class="nav-label">推し語り</span>
+            </button>
+            <button class="nav-item" data-target="budget">
+                <span class="material-icons-round">account_balance_wallet</span>
+                <span class="nav-label">予算</span>
+            </button>
+        </nav>
+
+        <!-- FAB (Floating Action Button) -->
+        <button id="fab" class="fab hidden">
+            <span class="material-icons-round">add</span>
+        </button>
+    </div>
+
+    <!-- Templates for Views -->
+    <template id="view-home">
+        <div class="view-content fade-in">
+            <div class="card budget-card">
+                <h2>今月のオタ活予算</h2>
+                <div class="budget-display">
+                    <div class="budget-circle">
+                        <svg viewBox="0 0 36 36" class="circular-chart pink">
+                            <path class="circle-bg"
+                                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <path class="circle" stroke-dasharray="75, 100"
+                                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        </svg>
+                        <div class="budget-text">
+                            <span class="label">残り</span>
+                            <span class="amount">¥12,500</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="budget-details">
+                    <div class="detail-item">
+                        <span class="dot spent"></span>
+                        <span>使用済: ¥17,500</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="dot limit"></span>
+                        <span>予算: ¥30,000</span>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="section-title">直近の推し事</h3>
+            <div class="news-list">
+                <div class="card news-item">
+                    <div class="date-badge">
+                        <span class="month">2月</span>
+                        <span class="day">10</span>
+                    </div>
+                    <div class="news-info">
+                        <h4>Blu-ray 第3巻 発売日</h4>
+                        <p class="tag">グッズ</p>
+                    </div>
+                </div>
+                <!-- Warning Card -->
+                <div class="card warning-card">
+                    <span class="material-icons-round icon">warning</span>
+                    <p>予算ペースが少し早いです！注意！</p>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="view-goods">
+        <div class="view-content fade-in">
+            <div class="tabs">
+                <button class="tab-btn active" id="tab-goods-planned">発売予定</button>
+                <button class="tab-btn" id="tab-goods-reserved">予約済</button>
+                <button class="tab-btn" id="tab-goods-owned">所持済</button>
+            </div>
+            <div id="goods-list" class="goods-grid">
+                <!-- Javascript will populate this -->
+            </div>
+        </div>
+    </template>
+
+    <template id="view-budget">
+        <div class="view-content fade-in">
+            <div class="card">
+                <h2>月次レポート</h2>
+                <div class="chart-placeholder">
+                    <!-- Placeholder for a chart -->
+                    [グラフ表示エリア]
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Add Goods Modal -->
+    <div id="add-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content card">
+            <h2>グッズ追加</h2>
+            <form id="add-goods-form">
+                <div class="form-group">
+                    <label>画像URL</label>
+                    <input type="text" id="input-image" value="https://placehold.co/400x400/FF6B95/white?text=Goods">
+                </div>
+                <div class="form-group">
+                    <label>グッズ名</label>
+                    <input type="text" id="input-name" required placeholder="例: アクリルスタンド">
+                </div>
+                <div class="form-group">
+                    <label>価格</label>
+                    <input type="number" id="input-price" required placeholder="例: 1500">
+                </div>
+                <div class="form-group">
+                    <label>発売日</label>
+                    <input type="date" id="input-date" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="btn-cancel">キャンセル</button>
+                    <button type="submit" class="btn-primary">追加</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <template id="view-calendar">
+        <div class="view-content fade-in">
+            <div class="calendar-header">
+                <button id="prev-month" class="icon-btn"><span class="material-icons-round">chevron_left</span></button>
+                <h2 id="current-month-label">2026年2月</h2>
+                <button id="next-month" class="icon-btn"><span
+                        class="material-icons-round">chevron_right</span></button>
+            </div>
+            <!-- Weekday Headers -->
+            <div class="calendar-weekdays">
+                <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+            </div>
+            <div class="calendar-grid" id="calendar-grid">
+                <!-- Javascript will populate this -->
+            </div>
+            <div class="event-list" id="calendar-event-list">
+                <h3>今月の予定</h3>
+                <!-- Events -->
+            </div>
+        </div>
+    </template>
+
+    <template id="view-chat">
+        <div class="view-content fade-in chat-view">
+            <!-- Chat Header -->
+            <div class="chat-header-bar">
+                <span id="chat-header-title">推し語り</span>
+                <button id="btn-chat-settings" class="icon-btn-small">
+                    <span class="material-icons-round">settings</span>
+                </button>
+            </div>
+
+            <!-- Mode Tabs -->
+            <div class="chat-tabs">
+                <button class="chat-tab active" data-mode="oshi" id="tab-mode-oshi">推しと話す</button>
+                <button class="chat-tab" data-mode="friend" id="tab-mode-friend">愛でる会</button>
+            </div>
+
+            <div class="chat-container" id="chat-container">
+                <!-- Messages will be injected here -->
+            </div>
+
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" placeholder="メッセージを入力...">
+                <button id="btn-send-chat" class="icon-btn send-btn">
+                    <span class="material-icons-round">send</span>
+                </button>
+            </div>
+        </div>
+    </template>
+
+    <!-- Oshi Settings Modal -->
+    <div id="oshi-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content card">
+            <h2>推し設定</h2>
+            <p style="font-size:12px; color:#888; margin-bottom:16px;">AIがなりきる推しの名前を教えてください</p>
+            <form id="oshi-settings-form">
+                <div class="form-group">
+                    <label>推しの名前</label>
+                    <input type="text" id="input-oshi-name" placeholder="例: ルビー">
+                </div>
+                <div class="form-group">
+                    <label>一人称（任意）</label>
+                    <input type="text" id="input-oshi-sub" placeholder="例: 私、ボク、俺">
+                </div>
+                <div class="form-group">
+                    <label>性格・口調</label>
+                    <select id="input-oshi-personality"
+                        style="width:100%; padding:12px; border-radius:8px; border:1px solid #ddd;">
+                        <option value="sweet">甘えん坊・優良物件</option>
+                        <option value="tsundere">ツンデレ</option>
+                        <option value="cool">クール・無口</option>
+                        <option value="genki">元気・熱血</option>
+                        <option value="prince">王子・姫（キザ）</option>
+                    </select>
+                </div>
+                <div class="modal-actions" style="justify-content: space-between;">
+                    <button type="button" class="btn-secondary" id="btn-reset-chat"
+                        style="color:red; border-color:red;">ログ削除</button>
+                    <div style="display:flex; gap:8px;">
+                        <button type="button" class="btn-secondary" id="btn-oshi-cancel">キャンセル</button>
+                        <button type="submit" class="btn-primary">保存</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
